@@ -1,3 +1,10 @@
+using GymManagment.Contexts;
+using GymManagment.Repositories.Classes;
+using GymManagment.Repositories.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
 namespace GymManagment
 {
     public class Program
@@ -7,8 +14,17 @@ namespace GymManagment
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(Options =>
+            {
+                Options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            });
 
+            builder.Services.AddScoped<IPlanRepositry, PlanRepository>();
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddDbContext<GymDbContext>(options => 
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });  
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
