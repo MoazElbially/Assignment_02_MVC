@@ -1,6 +1,9 @@
 using GymManagment.Contexts;
+using GymManagment.Profiles;
 using GymManagment.Repositories.Classes;
 using GymManagment.Repositories.Interfaces;
+using GymManagment.Services.Classes;
+using GymManagment.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -19,12 +22,24 @@ namespace GymManagment
                 Options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
             });
 
-            builder.Services.AddScoped<IPlanRepositry, PlanRepository>();
-            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+      
             builder.Services.AddDbContext<GymDbContext>(options => 
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
-            });  
+            });
+
+            builder.Services.AddScoped<IPlanRepositry, PlanRepository>();
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
+
+            builder.Services.AddAutoMapper(config =>
+            {
+                config.AddProfile(new MappingProfile());
+            });
+
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
